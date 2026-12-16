@@ -1,0 +1,37 @@
+name: 贡献图贪吃蛇
+
+on:
+  schedule:
+    - cron: "37 16 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: snake
+  cancel-in-progress: false
+
+jobs:
+  snake:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: 生成贪吃蛇动画
+        uses: Platane/snk@d8f6715049803e982ee5ff501b6b9b7d5deeb09b # v3
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          outputs: |
+            assets/snake.svg
+            assets/snake-dark.svg?palette=github-dark
+      - name: 提交动画
+        run: |
+          git config user.name "MiuWaiban"
+          git config user.email "369695185+MiuWaiban@users.noreply.github.com"
+          git add assets
+          if git diff --cached --quiet; then
+            echo "动画无变化，跳过提交"
+            exit 0
+          fi
+          git commit -m "更新贡献图贪吃蛇动画 $(TZ=Asia/Shanghai date +%F)"
+          git push || (git pull --rebase && git push)
