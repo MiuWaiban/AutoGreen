@@ -3,11 +3,8 @@ name: 每日绿色打卡
 on:
   workflow_dispatch:
   schedule:
-    # GitHub cron 用 UTC；下面四个时间换算北京时间为 10:17、14:43、18:29、21:53
-    - cron: "17 2 * * *"
-    - cron: "43 6 * * *"
-    - cron: "29 10 * * *"
-    - cron: "53 13 * * *"
+    # 每 15 分钟跑一次（GitHub 定时可能延迟或漏跑，实际次数会少一些）
+    - cron: "*/15 * * * *"
 
 permissions:
   contents: write
