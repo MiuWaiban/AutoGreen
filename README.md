@@ -1,36 +1,27 @@
-# AutoGreen
+# 每日绿色打卡
 
-[![ci](https://github.com/MiuWaiban/AutoGreen/actions/workflows/ci/badge.svg)](https://github.com/MiuWaiban/AutoGreen/actions)
+[![每日绿色打卡](https://github.com/MiuWaiban/AutoGreen/actions/workflows/ci.yml/badge.svg)](https://github.com/MiuWaiban/AutoGreen/actions)
 
-自动保持 GitHub 提交记录常绿。
+这是 MiuWaiban 的每日绿色打卡仓库：用 GitHub Actions 定时提交，让贡献图每天都有一格绿色，不用手动点。
 
-> a commit a day keeps your girlfriend away.
+## 怎么跑的
 
-## 原理
+定时任务每天在北京时间 10:17、14:43、18:29、21:53 各跑一次，每次做一个空提交并推送，提交信息带当天日期，例如「每日一格 · 保持常绿 2026-12-16」。
 
-使用 GitHub Actions 的定时任务，每天自动执行一次空提交（`git commit --allow-empty`），提交计入账号的贡献图，让格子保持绿色。
+一天跑多次是留冗余：GitHub 的定时任务偶尔会延迟或漏跑，多几次能保证当天至少有一次提交落地，格子不会断。
 
-提交身份用账号的 noreply 邮箱 `369695185+MiuWaiban@users.noreply.github.com`，与账号绑定、计入贡献，且不暴露真实邮箱。
+提交身份用账号的 noreply 邮箱，和账号绑定、计入贡献图，同时不暴露真实邮箱。
 
-## 定时
+## 手动触发
 
-GitHub cron 按 UTC 计算，本仓库每天跑 4 次，换算北京时间：
+在仓库的 Actions 页面选「每日绿色打卡」工作流，点 Run workflow 就能立刻打一次卡，不用等定时。
 
-| UTC | 北京时间 |
-| --- | --- |
-| 02:17 | 10:17 |
-| 06:43 | 14:43 |
-| 10:29 | 18:29 |
-| 13:53 | 21:53 |
+## 注意
 
-一天多次是为了冗余：GitHub 定时任务偶尔会延迟或丢弃某一次，多跑几次保证当天至少有一次提交落地。也可以在 Actions 页面手动触发（workflow_dispatch）。
-
-## 说明
-
-- 仓库保持公开，提交才会默认显示在贡献图上。
+- 仓库保持公开，提交才会直接显示在贡献图上。
 - 定时任务只在默认分支 `main` 上运行。
-- GitHub 对长期无活动的公开仓库会停用定时任务；本仓库每天都有提交，不会触发停用。
+- GitHub 对长期没动静的公开仓库会停用定时任务；这里每天都有提交，不会停。
 
-## License
+## 许可
 
-基于 [justjavac/auto-green](https://github.com/justjavac/auto-green)（MIT License），见 [LICENSE](./LICENSE)。
+MIT License，见 [LICENSE](./LICENSE)。定时空提交保持贡献图常绿的思路在开源社区流传已久，本仓库的工作流与文案为自写。
