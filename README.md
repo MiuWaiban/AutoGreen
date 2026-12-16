@@ -12,6 +12,18 @@
 
 提交身份用账号的 noreply 邮箱，和账号绑定、计入贡献图，同时不暴露真实邮箱。
 
+## 贡献图贪吃蛇
+
+一条小蛇每天在贡献图上爬着吃格子，动画每天凌晨自动更新（深色/浅色主题各一份）：
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/snake-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/snake.svg">
+  <img alt="贡献图贪吃蛇" src="assets/snake.svg">
+</picture>
+
+动画由开源 Action [Platane/snk](https://github.com/Platane/snk) 生成；贡献图刚起步时格子少，蛇吃得少，攒几个月就热闹了。
+
 ## 手动触发
 
 在仓库的 Actions 页面选「每日绿色打卡」工作流，点 Run workflow 就能立刻打一次卡，不用等定时。
