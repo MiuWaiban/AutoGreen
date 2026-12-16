@@ -1,12 +1,15 @@
 name: 每日绿色打卡
 
 on:
-  workflow_dispatch:
   schedule:
-    # 每天固定 10 次、间隔约 2.4 小时，分钟错峰避开整刻钟高峰
-    # UTC 时间；换算北京时间为 08:07、10:37、13:07、15:37、18:07、20:37、23:07、01:37、04:07、06:37
-    - cron: "7 0,5,10,15,20 * * *"
-    - cron: "37 2,7,12,17,22 * * *"
+    # 每 15 分钟检查一次；每日目标格数按日期变化（8–44 次），达标后当天不再打卡
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+    inputs:
+      fill:
+        description: "补齐到今日目标格数（兜底用）"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -21,11 +24,34 @@ jobs:
     steps:
       - name: Clone repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
 
-      - name: 每日打卡提交
+      - name: 每日打卡提交（格数随日期变化）
+        env:
+          FILL: ${{ inputs.fill }}
         run: |
           git config --local user.email "369695185+MiuWaiban@users.noreply.github.com"
           git config --local user.name "MiuWaiban"
-          git pull --rebase
-          git commit --allow-empty -m "每日一格 · 保持常绿 $(TZ=Asia/Shanghai date +%F)"
-          git push
+          UTC_DATE=$(date -u +%F)
+          CST_DATE=$(TZ=Asia/Shanghai date +%F)
+          TARGET=$(python3 -c "import hashlib; print(8 + int(hashlib.sha256('$UTC_DATE'.encode()).hexdigest()[:8], 16) % 37)")
+          COUNT=$(git log --since="${UTC_DATE}T00:00:00Z" --until="${UTC_DATE}T23:59:59Z" --grep="每日一格" --oneline | wc -l)
+          echo "UTC $UTC_DATE 目标 $TARGET 次，已打卡 $COUNT 次"
+          if [ "$COUNT" -ge "$TARGET" ]; then
+            echo "今日已达标，不再打卡"
+            exit 0
+          fi
+          if [ "$FILL" = "true" ]; then
+            NEED=$((TARGET - COUNT))
+          else
+            NEED=1
+          fi
+          for i in $(seq 1 $NEED); do
+            git commit --allow-empty -m "每日一格 · 保持常绿 $CST_DATE"
+          done
+          for i in 1 2 3; do
+            if git push; then break; fi
+            git pull --rebase origin main
+            sleep 3
+          done
