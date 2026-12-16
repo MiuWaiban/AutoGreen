@@ -3,8 +3,8 @@ name: 每日绿色打卡
 on:
   workflow_dispatch:
   schedule:
-    # 每 15 分钟跑一次（GitHub 定时可能延迟或漏跑，实际次数会少一些）
-    - cron: "*/15 * * * *"
+    # 每 15 分钟跑一次，分钟错开整刻钟（07/22/37/52）避开 GitHub 定时高峰，减少漏跑
+    - cron: "7,22,37,52 * * * *"
 
 permissions:
   contents: write
