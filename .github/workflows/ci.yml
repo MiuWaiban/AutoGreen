@@ -1,0 +1,32 @@
+name: ci
+
+on:
+  workflow_dispatch:
+  schedule:
+    # GitHub cron 用 UTC；下面四个时间换算北京时间为 10:17、14:43、18:29、21:53
+    - cron: "17 2 * * *"
+    - cron: "43 6 * * *"
+    - cron: "29 10 * * *"
+    - cron: "53 13 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: autogreen
+  cancel-in-progress: false
+
+jobs:
+  autogreen:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@v4
+
+      - name: Auto green
+        run: |
+          git config --local user.email "369695185+MiuWaiban@users.noreply.github.com"
+          git config --local user.name "MiuWaiban"
+          git pull --rebase
+          git commit --allow-empty -m "a commit a day keeps your girlfriend away"
+          git push
